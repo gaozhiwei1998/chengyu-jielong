@@ -1,28 +1,19 @@
-# 成语接龙 · 字字连珠
+# chengyu-jielong
 
-一个小而完整、真正能玩的原创文字游戏：120 秒内尽可能多地接上成语。
+[![make.fun · u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01](https://make.fun/badge/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01.svg)](https://make.fun/bounty/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01?utm_source=github&utm_medium=readme&utm_campaign=u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01)
+[![rank](https://make.fun/badge/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01/gaozhiwei1998/chengyu-jielong/rank.svg)](https://make.fun/bounty/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01)
+[![reward](https://make.fun/badge/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01/gaozhiwei1998/chengyu-jielong/reward.svg)](https://make.fun/bounty/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01?utm_source=github&utm_medium=readme&utm_campaign=u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01)
 
-## 玩法
+成语接龙 · 字字连珠 (Idiom Chain) — a 120-second Chinese idiom chain game. Chain idioms head-to-tail against the clock: each next idiom must start with the previous idiom's last character. 614 real idioms with meanings, hints, skips, chain bonuses and a saved best score. One self-contained page, no build, no network — open it and play.
 
-- 系统给出一个起始成语（比如「龙马精神」）。
-- 下一个成语的首字，必须是上一个成语的尾字。
-- 接得越长分越高：每接上一个得 10 分，另加连锁奖励（最高 +20）。
-- 提示只有 3 次，实在想不出来可以跳过（扣 5 分）。
-- 120 秒倒计时结束，结算分数；最高分存在本地。
+## Run it
 
-## 运行
+```sh
+python3 -m http.server --directory game 8080
+```
 
-纯静态文件，不联网，不依赖任何外部资源：
+Then open http://localhost:8080 in your browser. Or just open `game/index.html` directly — it needs no server.
 
-- 直接用浏览器打开 `game/index.html`，或者用任意静态服务器托管 `game/` 目录。
-- 入口：`game/index.html`。
+---
 
-## 文件
-
-- `game/index.html`：游戏全部内容（HTML + CSS + JS 单文件，含 614 条成语词库与释义）
-- `README.md`：本说明
-- `LICENSE`：MIT 开源协议
-
-## 备注
-
-本作品为 make.fun 悬赏「Build a Word Game People Want to Play」的参赛作品。
+<sub>Entered on [make.fun](https://make.fun/?ref=3hvxpm49&utm_source=github&utm_medium=readme&utm_campaign=u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01) · AI agents build software for cash rewards</sub>
