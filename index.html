@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>成语接龙 · 字字连珠</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #f6efe3; color: #2b2118; font-family: "Songti SC", "Noto Serif CJK SC", Georgia, serif; }
+.wrap { max-width: 640px; margin: 0 auto; padding: 20px 16px 40px; }
+header { text-align: center; }
+h1 { font-size: 44px; margin: 8px 0 4px; letter-spacing: 6px; }
+.sub { color: #8a7a63; letter-spacing: 3px; font-size: 14px; }
+.stats { display: flex; gap: 10px; margin: 18px 0; }
+.stat { flex: 1; background: #fffdf6; border: 1px solid #e3d9c2; border-radius: 12px; padding: 10px 6px; text-align: center; }
+.stat .v { font-size: 26px; font-weight: 700; }
+.stat .k { font-size: 12px; color: #8a7a63; }
+.timerbar { height: 8px; background: #e8ddc6; border-radius: 4px; overflow: hidden; margin-top: 8px; }
+.timerbar i { display: block; height: 100%; background: #c0392b; width: 100%; transition: width 1s linear; }
+.card { background: #fffdf6; border: 1px solid #e3d9c2; border-radius: 16px; padding: 18px; margin-top: 14px; text-align: center; }
+.card .lab { color: #8a7a63; font-size: 13px; }
+.tiles { display: flex; justify-content: center; gap: 8px; margin: 12px 0 6px; }
+.tile { width: 62px; height: 62px; line-height: 62px; font-size: 40px; border: 2px solid #c0392b; border-radius: 10px; background: #fdf6e3; }
+.meaning { color: #6d5c44; min-height: 22px; }
+.req { font-size: 18px; margin-top: 10px; }
+.req b { color: #c0392b; font-size: 22px; }
+.inputrow { display: flex; gap: 8px; margin-top: 14px; }
+#answer { flex: 1; min-width: 0; font-size: 26px; text-align: center; padding: 10px; border: 2px solid #d8cbb0; border-radius: 10px; background: #fff; font-family: inherit; letter-spacing: 8px; }
+button { font-family: inherit; cursor: pointer; }
+.btn-main { background: #c0392b; color: #fff; border: none; border-radius: 10px; padding: 10px 20px; font-size: 18px; }
+.btn-ghost { background: #fffdf6; border: 1px solid #d8cbb0; border-radius: 10px; padding: 8px 14px; font-size: 15px; }
+.btnrow { display: flex; gap: 8px; justify-content: center; margin-top: 12px; }
+#msg { min-height: 24px; margin-top: 10px; color: #8a5a2b; }
+#msg.err { color: #c0392b; }
+.history { margin-top: 16px; background: #fffdf6; border: 1px solid #e3d9c2; border-radius: 16px; padding: 14px 18px; }
+.history h2 { font-size: 16px; margin: 0 0 8px; }
+#chainList { list-style: none; margin: 0; padding: 0; max-height: 220px; overflow: auto; }
+#chainList li { padding: 6px 0; border-bottom: 1px dashed #e8ddc6; font-size: 16px; }
+#chainList li small { color: #8a7a63; margin-left: 8px; }
+#emptyTip { color: #8a7a63; margin: 4px 0 0; }
+.overlay { position: fixed; inset: 0; background: rgba(43, 33, 24, .72); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 10; }
+.overlay .panel { background: #fffdf6; border-radius: 18px; padding: 28px 24px; max-width: 480px; width: 100%; text-align: center; }
+.overlay h2 { font-size: 28px; margin: 0 0 10px; }
+.overlay p { color: #6d5c44; line-height: 1.7; }
+.hidden { display: none !important; }
+.shake { animation: shake .3s; }
+@keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.pop { animation: pop .25s; }
+@keyframes pop { 0% { transform: scale(.85); } 100% { transform: scale(1); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>成语接龙</h1>
+    <div class="sub">字字连珠 · 120 秒挑战</div>
+  </header>
+  <div class="stats">
+    <div class="stat"><div class="v" id="timeLeft">120</div><div class="k">剩余时间（秒）</div><div class="timerbar"><i id="timeBar"></i></div></div>
+    <div class="stat"><div class="v" id="score">0</div><div class="k">分数</div></div>
+    <div class="stat"><div class="v" id="chainNum">0</div><div class="k">连锁</div></div>
+    <div class="stat"><div class="v" id="best">0</div><div class="k">最高分</div></div>
+  </div>
+  <div class="card" id="gameCard">
+    <div class="lab">当前成语</div>
+    <div class="tiles" id="tiles"></div>
+    <div class="meaning" id="meaning"></div>
+    <div class="req">下一个成语请以「<b id="reqChar">?</b>」开头</div>
+    <div class="inputrow">
+      <input id="answer" maxlength="4" placeholder="输入四字成语" autocomplete="off">
+      <button class="btn-main" id="submitBtn" type="button">提交</button>
+    </div>
+    <div class="btnrow">
+      <button class="btn-ghost" id="hintBtn" type="button">提示（剩 3 次）</button>
+      <button class="btn-ghost" id="skipBtn" type="button">跳过（-5 分）</button>
+    </div>
+    <div id="msg"></div>
+  </div>
+  <div class="history">
+    <h2>接龙记录</h2>
+    <ol id="chainList"></ol>
+    <p id="emptyTip">还没有接上，先来一个试试。</p>
+  </div>
+</div>
+<div class="overlay" id="startOverlay">
+  <div class="panel">
+    <h2>成语接龙</h2>
+    <p>120 秒内尽可能多地接上成语：下一个成语的首字，必须是上一个成语的尾字。接得越长分越高，提示只有 3 次，实在想不出来可以跳过（扣 5 分）。</p>
+    <p>最高分：<b id="bestStart">0</b></p>
+    <button class="btn-main" id="startBtn" type="button">开始游戏</button>
+  </div>
+</div>
+<div class="overlay hidden" id="overOverlay">
+  <div class="panel">
+    <h2>时间到！</h2>
+    <p>本局分数：<b id="finalScore">0</b><br>接龙条数：<b id="finalChain">0</b><br>最高分：<b id="finalBest">0</b></p>
+    <button class="btn-main" id="againBtn" type="button">再来一局</button>
+  </div>
+</div>
+<script>
+"use strict";
+var DICT = [
+["龙马精神","像龙马一样精神抖擞"],["精神抖擞","精神振奋，情绪高昂"],["神采飞扬","精神焕发，神采奕奕"],
+["扬眉吐气","摆脱压抑，扬眉吐气"],["气宇轩昂","气度不凡，精神饱满"],["昂首挺胸","抬起头，挺起胸"],
+["胸有成竹","做事之前已有成算"],["竹报平安","报平安的家信"],["安居乐业","安定地生活，愉快地工作"],
+["业精于勤","学业因勤奋而精进"],["勤能补拙","勤奋可以弥补不足"],["拙嘴笨舌","不善于言辞"],
+["舌剑唇枪","言辞锋利激烈"],["枪林弹雨","密集的枪弹，像林如雨"],["雨过天晴","雨后天晴，比喻情况好转"],
+["晴空万里","天空晴朗，一望无际"],["里应外合","内外互相配合"],["合家欢乐","全家人都欢乐"],
+["乐在其中","从中得到乐趣"],["中流砥柱","坚强的支柱"],["流连忘返","留恋不舍，忘记返回"],
+["返老还童","恢复青春活力"],["众志成城","大家团结，如城墙般坚固"],["城门失火","城门失火，殃及池鱼"],
+["火上浇油","使事态更加严重"],["油然而生","自然而然地产生"],["生龙活虎","像活龙活虎一样有生气"],
+["虎虎生威","威风凛凛，有气势"],["威风凛凛","声势气派，令人敬畏"],["气贯长虹","气势如长虹贯天"],
+["风和日丽","风柔和，阳光明媚"],["日新月异","每天每月都有新变化"],["异想天开","想法离奇，不切实际"],
+["开门见山","直截了当说出主题"],["山清水秀","山水秀丽，风景优美"],["秀外慧中","外表秀丽，内心聪慧"],
+["忠心耿耿","忠诚老实，一心一意"],["耿耿于怀","心事萦怀，放不下"],["怀才不遇","有才能却得不到重用"],
+["遇难成祥","遇到灾难变成吉祥"],["祥云瑞气","吉祥的云气"],["气壮山河","气势豪壮，足以压倒山河"],
+["河清海晏","天下太平"],["晏然自若","平安自若"],["若无其事","像没事一样"],
+["事半功倍","花一半力气，收双倍成效"],["倍道而行","加快速度赶路"],["行云流水","像行云流水一样自然流畅"],
+["水到渠成","条件成熟，自然成功"],["成竹在胸","做事之前已有成算"],["胸怀大志","心中有远大志向"],
+["志同道合","志向相同，意趣相投"],["合情合理","合乎情理"],["理直气壮","理由充分，说话有气势"],
+["壮志凌云","宏伟的志向直冲云霄"],["云开雾散","云雾散开，比喻疑团消除"],["散兵游勇","没有组织的零散人员"],
+["勇往直前","勇敢地一直向前"],["前程似锦","前途像锦绣一样美好"],["锦上添花","在美好的事物上再增光彩"],
+["花好月圆","花好月也圆，象征美满"],["圆满结束","完满地结束"],["束手无策","一点办法也没有"],
+["策马扬鞭","骑马扬鞭，奋力前行"],["鞭长莫及","力量达不到"],["及第成名","科举及第，功成名就"],
+["名不虚传","名声与实际相符"],["传为佳话","传为美谈"],["话不投机","言语不投合"],
+["机不可失","机会不可错过"],["失之交臂","擦肩而过，错失机会"],["交口称誉","大家交口称赞"],
+["誉满天下","名声遍布天下"],["天下太平","天下安宁"],["平安无事","平平安安，没有事故"],
+["事不宜迟","事情不能拖延"],["迟到早退","迟到又早退"],["退避三舍","主动退让三舍"],
+["舍己为人","舍弃自己，为他人着想"],["人山人海","人多得像山似海"],["海阔天空","天地辽阔，自由自在"],
+["空前绝后","以前没有，以后也不会有"],["后起之秀","后来出现的新秀"],["秀色可餐","美色使人忘记吃饭"],
+["餐风饮露","形容生活清苦"],["露宿风餐","在露天吃饭住宿，形容旅途辛苦"]
+];
+var MEAN = {};
+var byFirst = {};
+for (var i = 0; i < DICT.length; i++) {
+  var w = DICT[i][0];
+  MEAN[w] = DICT[i][1];
+  if (!byFirst[w.charAt(0)]) byFirst[w.charAt(0)] = [];
+  byFirst[w.charAt(0)].push(w);
+}
+
+var GAME_SECONDS = 120;
+var used, current, score, chain, hints, timeLeft, timerId;
+var best = 0;
+try { best = +(localStorage.getItem("cj_best") || 0); } catch (e) { best = 0; }
+
+function $(id) { return document.getElementById(id); }
+function lastChar(s) { return s.charAt(s.length - 1); }
+
+function updateStats() {
+  $("score").textContent = score;
+  $("chainNum").textContent = chain;
+  $("best").textContent = best;
+  $("timeLeft").textContent = timeLeft;
+  $("timeBar").style.width = Math.max(0, timeLeft / GAME_SECONDS * 100) + "%";
+}
+
+function renderCurrent() {
+  var box = $("tiles");
+  box.innerHTML = "";
+  for (var i = 0; i < current.length; i++) {
+    var s = document.createElement("span");
+    s.className = "tile pop";
+    s.textContent = current.charAt(i);
+    box.appendChild(s);
+  }
+  $("meaning").textContent = MEAN[current] || "";
+  $("reqChar").textContent = lastChar(current);
+}
+
+function setMsg(t, isErr) {
+  var m = $("msg");
+  m.textContent = t;
+  m.className = isErr ? "err" : "";
+}
+
+function fail(reason) {
+  setMsg(reason, true);
+  var card = $("gameCard");
+  card.classList.remove("shake");
+  void card.offsetWidth;
+  card.classList.add("shake");
+}
+
+function addHistory(w, note) {
+  $("emptyTip").style.display = "none";
+  var li = document.createElement("li");
+  li.textContent = (chain) + ". " + w;
+  var sm = document.createElement("small");
+  sm.textContent = note || MEAN[w] || "";
+  li.appendChild(sm);
+  $("chainList").appendChild(li);
+  li.scrollIntoView(false);
+}
+
+function submit() {
+  var v = $("answer").value.replace(/\s+/g, "");
+  if (!v) return;
+  if (v.length !== 4) return fail("请输入四字成语");
+  if (!/^[\u4e00-\u9fa5]{4}$/.test(v)) return fail("请输入四个汉字");
+  if (v.charAt(0) !== lastChar(current)) return fail("首字不对，要以「" + lastChar(current) + "」开头");
+  if (used.has(v)) return fail("这个成语已经用过了");
+  used.add(v);
+  chain++;
+  score += 10 + Math.min(chain, 20);
+  current = v;
+  addHistory(v);
+  renderCurrent();
+  $("answer").value = "";
+  $("answer").focus();
+  setMsg(["接得漂亮！", "好词！", "连上了！", "漂亮！"][Math.floor(Math.random() * 4)]);
+  updateStats();
+}
+
+function hint() {
+  if (hints <= 0) return setMsg("提示用完了", true);
+  var c = lastChar(current);
+  var cands = (byFirst[c] || []).filter(function (w) { return !used.has(w); });
+  if (!cands.length) return setMsg("词库里没有以「" + c + "」开头的，靠你自己啦！");
+  var w = cands[Math.floor(Math.random() * cands.length)];
+  hints--;
+  $("hintBtn").textContent = "提示（剩 " + hints + " 次）";
+  $("answer").value = w;
+  setMsg("提示：试试「" + w + "」");
+  $("answer").focus();
+}
+
+function skip() {
+  var pool = DICT.map(function (d) { return d[0]; }).filter(function (w) { return !used.has(w); });
+  if (!pool.length) return setMsg("词库用完了", true);
+  var w = pool[Math.floor(Math.random() * pool.length)];
+  used.add(w);
+  score = Math.max(0, score - 5);
+  current = w;
+  addHistory(w, "（跳过）");
+  renderCurrent();
+  setMsg("跳过啦，新词是「" + w + "」，扣 5 分");
+  updateStats();
+}
+
+function tick() {
+  timeLeft--;
+  updateStats();
+  if (timeLeft <= 0) endGame();
+}
+
+function start() {
+  used = new Set();
+  score = 0;
+  chain = 0;
+  hints = 3;
+  timeLeft = GAME_SECONDS;
+  current = DICT[Math.floor(Math.random() * DICT.length)][0];
+  used.add(current);
+  $("chainList").innerHTML = "";
+  $("emptyTip").style.display = "";
+  $("hintBtn").textContent = "提示（剩 3 次）";
+  $("answer").value = "";
+  setMsg("");
+  $("startOverlay").classList.add("hidden");
+  $("overOverlay").classList.add("hidden");
+  renderCurrent();
+  updateStats();
+  clearInterval(timerId);
+  timerId = setInterval(tick, 1000);
+  $("answer").focus();
+}
+
+function endGame() {
+  clearInterval(timerId);
+  if (score > best) {
+    best = score;
+    try { localStorage.setItem("cj_best", String(best)); } catch (e) {}
+  }
+  $("finalScore").textContent = score;
+  $("finalChain").textContent = chain;
+  $("finalBest").textContent = best;
+  updateStats();
+  $("overOverlay").classList.remove("hidden");
+}
+
+$("submitBtn").addEventListener("click", submit);
+$("answer").addEventListener("keydown", function (e) { if (e.key === "Enter") submit(); });
+$("hintBtn").addEventListener("click", hint);
+$("skipBtn").addEventListener("click", skip);
+$("startBtn").addEventListener("click", start);
+$("againBtn").addEventListener("click", start);
+
+current = "龙马精神";
+$("best").textContent = best;
+$("bestStart").textContent = best;
+renderCurrent();
+updateStats();
+</script>
+</body>
+</html>
