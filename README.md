@@ -19,7 +19,7 @@
 
 ## 文件
 
-- `game/index.html`：游戏全部内容（HTML + CSS + JS 单文件，含 86 条成语词库与释义）
+- `game/index.html`：游戏全部内容（HTML + CSS + JS 单文件，含 614 条成语词库与释义）
 - `README.md`：本说明
 - `LICENSE`：MIT 开源协议
 
